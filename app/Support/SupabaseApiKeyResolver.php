@@ -10,6 +10,7 @@ final class SupabaseApiKeyResolver
             return self::normalize($legacyKey);
         }
 
+        $keyMap = trim($keyMap);
         $decoded = json_decode($keyMap);
         if (is_object($decoded)) {
             $keys = get_object_vars($decoded);
@@ -33,6 +34,10 @@ final class SupabaseApiKeyResolver
                     return $resolved;
                 }
             }
+        }
+
+        if (! str_starts_with($keyMap, '{') && ! str_starts_with($keyMap, '[')) {
+            return self::normalize($keyMap);
         }
 
         return self::normalize($legacyKey);

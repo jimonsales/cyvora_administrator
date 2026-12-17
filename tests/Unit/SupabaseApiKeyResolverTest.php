@@ -26,6 +26,18 @@ final class SupabaseApiKeyResolverTest extends TestCase
         );
     }
 
+    public function test_it_accepts_a_plain_key_instead_of_a_json_map(): void
+    {
+        self::assertSame(
+            'sb_publishable_plain',
+            SupabaseApiKeyResolver::resolve(' sb_publishable_plain ', null),
+        );
+        self::assertSame(
+            'sb_secret_plain',
+            SupabaseApiKeyResolver::resolve('sb_secret_plain', null),
+        );
+    }
+
     public function test_it_does_not_guess_between_multiple_unlabeled_keys(): void
     {
         self::assertNull(
