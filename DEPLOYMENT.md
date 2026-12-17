@@ -29,9 +29,12 @@ access only to the feedback and security-report tables, enables RLS, and
 revokes browser/API roles. Do not use the migration-owner URL for application
 requests.
 
-Render generates `APP_KEY` and retains it across deploys. Laravel's `APP_URL`
-falls back to `RENDER_EXTERNAL_URL`; set `APP_URL` explicitly if using a custom
-domain. Add the password-reset redirect to the Supabase Auth URL allow list.
+Render generates a Base64-encoded 256-bit `APP_KEY`. The container entrypoint
+adds Laravel's required `base64:` prefix when that value decodes to a 32-byte
+key, and retains the same key across deploys; do not replace it during routine
+releases. Laravel's `APP_URL` falls back to `RENDER_EXTERNAL_URL`; set `APP_URL`
+explicitly if using a custom domain. Add the password-reset redirect to the
+Supabase Auth URL allow list.
 
 ## Deploy and verify
 
