@@ -52,5 +52,9 @@ services:
         sync: false
       - key: SUPABASE_SECRET_KEYS
         sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
       - key: SUPER_ADMIN_PASSWORD_RESET_REDIRECT_URL
         sync: false

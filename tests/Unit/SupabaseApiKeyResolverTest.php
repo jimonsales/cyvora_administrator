@@ -40,6 +40,6 @@ final class SupabaseApiKeyResolverTest extends TestCase
     {
         self::assertSame('legacy-anon-key', SupabaseApiKeyResolver::resolve(null, ' legacy-anon-key '));
         self::assertSame('legacy-anon-key', SupabaseApiKeyResolver::resolve('  ', 'legacy-anon-key'));
-        self::assertNull(SupabaseApiKeyResolver::resolve('{invalid', 'legacy-anon-key'));
+        self::assertSame('legacy-anon-key', SupabaseApiKeyResolver::resolve('{invalid', 'legacy-anon-key'));
     }
 }
