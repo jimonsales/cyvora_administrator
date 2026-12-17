@@ -1,10 +1,11 @@
 # Render deployment
 
-The root `render.yaml` defines a single-instance Docker web service in
-Singapore on Render's paid Starter plan. Review the current pricing and
-co-locate the service with the Supabase database where possible. Render's
-generated `onrender.com` address is used unless a custom domain is configured.
-Automatic deploys are disabled in the Blueprint.
+The root `render.yaml` defines the `cyvora-administrator` single-instance
+Docker web service in Singapore on Render's paid Starter plan. Review the
+current pricing and co-locate the service with the Supabase database where
+possible. Render's generated `onrender.com` address is used unless a custom
+domain is configured. Automatic deploys remain disabled; deploy manually
+after configuring and verifying the service environment.
 
 ## Required Render secrets
 
@@ -34,15 +35,21 @@ domain. Add the password-reset redirect to the Supabase Auth URL allow list.
 
 ## Deploy and verify
 
-1. Connect the GitHub repository to Render and create a Blueprint from
-   `render.yaml`. Review the plan and region before applying it.
-2. Set the required secrets in the Render dashboard. The pre-deploy command
-   runs only the two Laravel migrations for public submissions and their
-   PostgreSQL permissions.
-3. After the first deployment, verify `/api/public/health`, `/`, `/feedback`,
+1. Connect `jimonsales/cyvora_administrator` to Render and create a Blueprint
+   from the repository-root `render.yaml`. Review the paid plan and region
+   before applying it.
+2. Set all required `sync: false` secrets in the Render dashboard. Use the
+   restricted `cyvora_web` role for `DB_URL` and the separate owner role for
+   `MIGRATION_DB_URL`. The pre-deploy command runs only the two Laravel
+   migrations for public submissions and their PostgreSQL permissions.
+3. Keep automatic deploys disabled until the initial environment is verified.
+   Trigger the first deploy manually; do not run migrations from a local
+   checkout against the hosted database.
+4. After deployment, verify `/api/public/health`, `/`, `/feedback`,
    `/security-report`, `/terms`, and `/privacy`.
-4. Verify Admin sign-in, MFA, and password recovery in staging before enabling
-   Admin access in production.
+5. Verify Admin sign-in, MFA, and password recovery in staging before enabling
+   Admin access in production. Configure a real Laravel mail transport before
+   using family invitation email.
 
 Sessions and rate-limit cache use local files on one instance. Restarts
 invalidate Admin sessions and reset rate-limit counters; configure shared
