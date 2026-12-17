@@ -1,12 +1,12 @@
 services:
   - type: web
-    name: cyvora-administrator
+    name: cyvora-web
     runtime: docker
     plan: starter
     region: singapore
     numInstances: 1
-    dockerfilePath: ./Dockerfile
-    dockerContext: .
+    dockerfilePath: ./laravel/Dockerfile
+    dockerContext: ./laravel
     autoDeployTrigger: 'off'
     preDeployCommand: >-
       DB_URL="$MIGRATION_DB_URL" php artisan migrate --force
@@ -54,7 +54,11 @@ services:
         sync: false
       - key: SUPABASE_ANON_KEY
         sync: false
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false
       - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: SUPABASE_SECRET_KEY
         sync: false
       - key: SUPER_ADMIN_PASSWORD_RESET_REDIRECT_URL
         sync: false
