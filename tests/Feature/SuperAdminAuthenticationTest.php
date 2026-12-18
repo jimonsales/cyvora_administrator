@@ -197,6 +197,45 @@ class SuperAdminAuthenticationTest extends TestCase
         $this->assertNull(session('admin.auth'));
     }
 
+    public function test_mfa_verification_treats_supabase_422_as_a_rejected_code(): void
+    {
+        $pendingSession = $this->authResponse('super_admin');
+        $pendingSession['access_token'] = $this->tokenWithAal('aal1');
+
+        Http::fake(function (ClientRequest $request) use ($pendingSession) {
+            if (str_contains($request->url(), '/auth/v1/token')) {
+                return Http::response($pendingSession, 200);
+            }
+            if (str_contains($request->url(), '/auth/v1/user')) {
+                return Http::response($pendingSession['user'], 200);
+            }
+            if (str_contains($request->url(), '/auth/v1/factors/factor-123/challenge')) {
+                return Http::response(['id' => 'challenge-123'], 200);
+            }
+            if (str_contains($request->url(), '/auth/v1/factors/factor-123/verify')) {
+                return Http::response(['code' => 422, 'message' => 'Invalid TOTP code'], 422);
+            }
+            if (str_contains($request->url(), '/rest/v1/admin_audit_logs')) {
+                return Http::response([], 201);
+            }
+
+            return Http::response([], 200);
+        });
+
+        $this->post('/admin/login', [
+            'email' => 'admin@example.test',
+            'password' => 'correct horse battery staple',
+        ])->assertRedirect(route('admin.mfa.show'));
+
+        $this->from('/admin/mfa')
+            ->post('/admin/mfa', ['code' => '123456'])
+            ->assertRedirect('/admin/mfa')
+            ->assertSessionHasErrors('code');
+
+        $this->assertNull(session('admin.auth'));
+        $this->assertNotNull(session('admin.pending_auth'));
+    }
+
     public function test_user_metadata_cannot_grant_admin_access(): void
     {
         $response = $this->authResponse(null);
